@@ -1,6 +1,6 @@
 site_name: CARLA ScenarioRunner
 repo_url: https://github.com/carla-simulator/scenario_runner
-docs_dir: ../../docs/external/scenario_runner/Docs
+docs_dir: Docs
 edit_uri: 'edit/master/Docs/'
 theme: readthedocs
 extra_css: [extra.css]

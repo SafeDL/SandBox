@@ -53,8 +53,8 @@ For launchers, run validation mode first before starting CARLA, Autoware, or ROS
 
 ## Commit & Pull Request Guidelines
 
-This checkout has no existing commit history, so no repository-specific commit convention is established yet. Use concise imperative subjects such as `Add path validation for V2R launcher`. Pull requests should describe the affected subsystem, list commands or scenarios tested, mention required external services or hardware, and include screenshots for GUI changes. Link related issues or experiment notes when applicable.
+Use concise imperative subjects such as `Add path validation for V2R launcher`. Pull requests should describe the affected subsystem, list commands or scenarios tested, mention required external services or hardware, and include screenshots for GUI changes. Link related issues or experiment notes when applicable.
 
 ## Security & Configuration Tips
 
-Do not commit `environment.local`, credentials, machine-specific paths, ROS bags, logs, or generated experiment outputs. Large map assets such as point clouds should stay managed through Git LFS as documented in `docs/README.md`.
+Do not commit `environment.local`, credentials, machine-specific paths, ROS bags, logs, or generated experiment outputs. Large map assets such as point clouds should stay managed through Git LFS as documented in `docs/deployment.md`.

@@ -1,22 +1,22 @@
-# Repository-owned paths are discovered automatically from each launcher.
-# Configure only dependencies installed outside this repository.
+# 在仓库根目录执行 cp -n environment.example environment.local 后编辑副本。
+# 安装与路径检查见 docs/deployment.md。启动器自动解析仓库内各模块的位置。
 
 export CARLA_ROOT="$HOME/Carla/carla"
 export AUTOWARE_ROOT="$HOME/autoware"
 
-# Optional: software-only Town10HD CARLA + Autoware stack overrides.
-# The launchers auto-detect the paths used on the reference machine.
-# export CARLA_EDITOR="$HOME/UnrealEngine/UnrealEngine_4.26/Engine/Binaries/Linux/UE4Editor"
-# export MMRHP_CARLA_PYTHON_PATH="$HOME/miniconda3/envs/carla0916/lib/python3.10/site-packages"
+# 编译 CARLA 时设置引擎根目录。编辑器路径与默认布局不同时，请单独指定。
+# export UE4_ROOT="$HOME/UnrealEngine/UnrealEngine_4.26"
+# export CARLA_EDITOR="$UE4_ROOT/Engine/Binaries/Linux/UE4Editor"
+
+# 按部署指南第 5.2 节生成实际路径。下列示例假设使用 Miniconda。
+# export MMRHP_PYTHON="$HOME/miniconda3/envs/mmrhp/bin/python"
+# export MMRHP_CARLA_PYTHON_PATH="$HOME/miniconda3/envs/mmrhp/lib/python3.10/site-packages"
+
+# 可选的通信配置和外部 ROS 2 插件工作区。
 # export MMRHP_CYCLONEDDS_URI="file:///path/to/custom/cyclonedds.xml"
-
-# Optional: choose a Python interpreter that can import both carla and rclpy.
-# export MMRHP_PYTHON="$HOME/miniconda3/envs/carla/bin/python"
-
-# Optional: use a ROS plugin workspace outside this repository.
 # export OP_ROS_PLUGINS_ROOT="$HOME/Carla/carla-ros-bridge"
 
-# Optional overrides. The repository copies are used by default.
+# 仅在使用其他工作区的组件时设置以下变量。
 # export OP_BRIDGE_ROOT="/path/to/op_bridge"
 # export SCENARIO_RUNNER_ROOT="/path/to/scenario_runner"
 # export OP_AGENT_ROOT="/path/to/op_agent"
