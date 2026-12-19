@@ -15,6 +15,16 @@
 
 两套仿真入口默认都会占用本机 CARLA 的 2000 端口。请分开运行。Town10HD 无需 Tracker、沙盘关卡或实车固件。
 
+### 源码导航
+
+| 目录 | 从哪里读起 |
+| --- | --- |
+| [experiment/_Sys](../experiment/_Sys/) | `initial_config.bash` 设置环境，`car/` 管理世界、主车及双向通信，`tools/` 实现点云和定位初始化桥 |
+| [experiment/_integrated_scenario_test](../experiment/_integrated_scenario_test/) | `config/test_config.json` 保存场景参数，`scripts/` 负责导航、NPC 和实验采集 |
+| [experiment/Validation](../experiment/Validation/) 与 [experiment/Case](../experiment/Case/) | 前者提供分环节采集及验证工具，后者组织离线定位对比和延迟分析 |
+| [external](../external/) | `op_agent/` 提供地图和 Autoware 启动文件，`op_bridge/` 与 `scenario_runner/` 提供沙盘依赖，`op_ros_plugins/` 需单独构建。纯软件入口单列在 `autoware_carla/` |
+| [SYS](../SYS/) 与 [GUI](../GUI/) | 分别存放同步控制方案及其测试、桌面端原型。复现实验优先沿 `experiment/_Sys/` 的入口追踪 |
+
 ## 2. 设计需求如何落到系统中
 
 | 需求 | 实现与验收依据 |
@@ -186,5 +196,7 @@ CE_2 把原始快照、融合结果和清单保存到 `results/session_<会话ID
 | 初始化卡住或主车停在原位 | 检查首帧、实时位姿是否更新，定位点云 `/sensing/lidar/top/outlier_filtered/pointcloud` 和初始化服务是否可用。R2V 补写旧帧会掩盖断流 |
 | 有路线但车辆不动 | 检查定位、自动模式可用性、故障状态及 `ros2 topic info -v /control/command/control_cmd`，再核对中立开关、串口和 ACK |
 | 桌面端无法启动 | [GUI](../GUI/) 为可选原型，含 Python 后端、静态前端和 Electron 外壳。场景插件存在弯引号语法错误，Electron 按文件启动后端也与相对导入冲突。联调优先使用上面的命令行入口 |
+
+**旧脚本的适用环境。** Python 3.10 语法检查发现 6 处文件级错误。除上述 GUI 插件外，`external/op_bridge/op_bridge/__init__.py` 的首行语法无效。沙盘预检解析的是 `leaderboard` 和 `srunner` 等模块，未验证直接导入这个旧包的路径。两份 Tracker 工具目录中的 `laser_tracker_data_process.py` 和 `transform_release_v0_3.py` 共 4 个文件保留了 Colab 的 `!ls` 和云盘挂载语句。在线位姿入口使用 `advanced_vr2sx_transformer.py`，可独立于这些笔记本导出文件检查。
 
 配置模板、地图校验清单和源代码随仓库管理。设备配置、标定文件、原始记录、构建产物及实验输出单独归档。运行时可从 `experiment/_Sys/car/logs/`、`experiment/_Sys/logs/` 和 `experiment/_integrated_scenario_test/logs/` 分别查找主启动、通信和场景记录。
