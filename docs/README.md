@@ -9,21 +9,23 @@
 | 目标 | 入口与依赖 | 能验证什么 |
 | --- | --- | --- |
 | 检查通信代码 | [CAMEL V2 单元测试](../experiment/_Sys/car/v2r/pc/test/)，Python 3.10 | 协议、控制映射、限幅、超时逻辑和测试配置，无需接车 |
-| 跑纯软件仿真 | [Town10HD](../external/autoware_carla/README.md)，CARLA 和 Autoware 官方接口 | 从虚拟传感器到规划、控制的仿真流程 |
+| 跑纯软件仿真 | [Town10HD](external/autoware_carla/README.md)，CARLA 和 Autoware 官方接口 | 从虚拟传感器到规划、控制的仿真流程 |
 | 检查沙盘初始化 | FSM Lab 自定义场景、[固定位姿发布器](../experiment/_Sys/run_fixed_pose_test.sh) | 主车生成、点云转换和定位初始化。固定输入无法验证运动跟踪 |
 | 评估实体车闭环 | FSM Lab 场景、外部真值系统、CAMEL V2 与实验采集工具 | 按实车位姿更新仿真，并对齐控制指令、无线确认和实测轨迹 |
 
 两套仿真入口默认都会占用本机 CARLA 的 2000 端口。请分开运行。Town10HD 无需 Tracker、沙盘关卡或实车固件。
 
-### 源码导航
+### 文档导航
 
-| 目录 | 从哪里读起 |
+| 要做的事 | 对应资料 |
 | --- | --- |
-| [experiment/_Sys](../experiment/_Sys/) | `initial_config.bash` 设置环境，`car/` 管理世界、主车及双向通信，`tools/` 实现点云和定位初始化桥 |
-| [experiment/_integrated_scenario_test](../experiment/_integrated_scenario_test/) | `config/test_config.json` 保存场景参数，`scripts/` 负责导航、NPC 和实验采集 |
-| [experiment/Validation](../experiment/Validation/) 与 [experiment/Case](../experiment/Case/) | 前者提供分环节采集及验证工具，后者组织离线定位对比和延迟分析 |
-| [external](../external/) | `op_agent/` 提供地图和 Autoware 启动文件，`op_bridge/` 与 `scenario_runner/` 提供沙盘依赖，`op_ros_plugins/` 需单独构建。纯软件入口单列在 `autoware_carla/` |
-| [SYS](../SYS/) 与 [GUI](../GUI/) | 分别存放同步控制方案及其测试、桌面端原型。复现实验优先沿 `experiment/_Sys/` 的入口追踪 |
+| 初次部署 | [实验前检查表](DEPLOYMENT_CHECKLIST.md) · [Town10HD](external/autoware_carla/README.md) · [沙盘地图与启动配置](external/op_agent/README.md) · [外部依赖](external/README.md) |
+| 连接设备 | [SteamVR](external/vive_tracker/steamvr_setting.md) · [坐标变换](external/vive_tracker/tracker_transform.md) · [CAMEL V2](experiment/_Sys/car/v2r/readme.md) · [实车验收](experiment/_Sys/car/v2r/CAMEL_V2_MIGRATION_CHECKLIST.md) |
+| 运行实验 | [实验计划](experiment/experiments_outline.md) · [场景操作与采集](experiment/_integrated_scenario_test/README.md) · [延迟注入](experiment/_Sys/readme.md) · [CE1 与 A2 共享的定位验证设计](experiment/Validation/A_2_visual_location_error/design.md) · [CE2 时延融合](experiment/Case/CE_2_latency_cte_analysis/guideline.md) |
+| 排查异常 | [ROS 2 网络](experiment/_Sys/ros2_disable_lan_multicast.md) · [Autoware 调试记录](experiment/_Sys/autoware_runtime_debug_log.md) · [验证方案](experiment/Validation/design.md) |
+| 查阅设计与研究资料 | [同步设计](SYS/new_design.md) · [场景架构](experiment/_integrated_scenario_test/DESIGN.md) · [审阅记录](reviews/OPTIMIZATION_REVIEW.md) · [SOTIF 文献笔记](Literature/sofit.md) · [图表计划](imgs/design.md) · [时序图源文件](imgs/timing.html) |
+
+下文给出当前运行流程。研究计划、设计提案和调试记录反映各自编写时的版本。命令从[仓库根目录](../)执行，文档路径与同名源码目录分开维护。
 
 ## 2. 设计需求如何落到系统中
 
@@ -60,7 +62,7 @@ flowchart LR
 3. **实到虚。** [R2V 节点](../experiment/_Sys/car/r2v/carla_update_vehicle_handler.py) 查找角色 `pygame_adtruck`，转换 Y 轴和航向符号后调用 `set_transform`。默认保留仿真物理，另以 50 Hz 定时器补写最近位姿。记录 `/fsm_sandbox/timing/r2v_ingest` 和 `/fsm_sandbox/timing/r2v_write_tail` 能区分接收与写入，渲染帧边界还需独立观测。
 4. **虚到实。** [CAMEL 节点](../experiment/_Sys/car/v2r/pc/camel_v2_control_publisher.py) 识别 `/control/command/control_cmd` 的新旧消息类型，将速度和转角映射为 15 字节 CAMEL 帧，经 USB 串口、Mega、nRF24 到 RF-NANO。速度采用开环映射，需按车标定。默认发送频率 50 Hz，控制超时 500 ms、无线确认超时 750 ms 会触发中立控制。这些是配置值。
 
-**实现边界。** 当前 `run_r2v.sh` 直接调用位姿写入节点，未读取 `config/r2v_latency_config.yaml`。主动延迟及丢包实验应核对 V2R 实际加载的配置和时间日志。[SYS 同步设计](../SYS/new_design.md) 中的严格锁步方案与日常沙盘启动链分开维护。不能从一次位姿写入推断同一仿真帧已经完成感知和控制。
+**实现边界。** 当前 `run_r2v.sh` 直接调用位姿写入节点，未读取 `config/r2v_latency_config.yaml`。主动延迟及丢包实验应核对 V2R 实际加载的配置和时间日志。[SYS 同步设计](SYS/new_design.md) 中的严格锁步方案与日常沙盘启动链分开维护。不能从一次位姿写入推断同一仿真帧已经完成感知和控制。
 
 ## 3. 已有结果与证据范围
 
@@ -74,7 +76,7 @@ flowchart LR
 
 配准记录位于本机 `experiment/_Sys/RSR_results_1205/` 的 `comprehensive_summary.txt` 和 `simple_split_summary.txt`。架空测试记录位于 `experiment/_Sys/logs/camel_raised_tests/20260826_*/`。统计时在每个会话内按 `sequence_id` 匹配 `CMD_SENT` 和 `MEGA_NRF_ACK`，只取后者的 `delay_ms`，避免把同一回执的 `CMD_RECEIVED` 再计一次。判定逻辑见[架空测试脚本](../experiment/_Sys/car/v2r/pc/camel_v2_raised_chain_test.py)。
 
-[实验计划](../experiment/experiments_outline.md) 将约 65 ms 的端到端延迟、定位精度和延迟对跟踪误差的影响列为预期。验证这些假设还需要同场次的真值、路径、轨迹、各段时序及物理响应，至少覆盖直线、弯道与重复试验。匀速直线可用速度乘总延迟估算纵向滞后，不能直接据此推算弯道横向误差。
+[实验计划](experiment/experiments_outline.md) 将约 65 ms 的端到端延迟、定位精度和延迟对跟踪误差的影响列为预期。验证这些假设还需要同场次的真值、路径、轨迹、各段时序及物理响应，至少覆盖直线、弯道与重复试验。匀速直线可用速度乘总延迟估算纵向滞后，不能直接据此推算弯道横向误差。
 
 ## 4. 部署前准备
 
@@ -91,7 +93,7 @@ conda activate mmrhp
 cp -n environment.example environment.local
 ```
 
-编辑 [environment.example](../environment.example) 的本机副本 `environment.local`，设置 `CARLA_ROOT` 和 `AUTOWARE_ROOT`。沙盘每个终端都要在仓库根目录执行 `source environment.local`。Town10HD 脚本会自动加载。启动器自行计算仓库位置。不要把个人目录或端口配置写进共享源码。
+编辑 [environment.example](../environment.example) 的本机副本 `environment.local`，设置 `CARLA_ROOT` 和 `AUTOWARE_ROOT`。沙盘每个终端都要在仓库根目录执行 `source environment.local`。Town10HD 脚本会自动加载。启动器自行计算仓库位置。默认使用仓库内的 OP Bridge、ScenarioRunner 和 Agent。需要覆盖时，在本机配置中设置 `OP_BRIDGE_ROOT`、`SCENARIO_RUNNER_ROOT`、`OP_AGENT_ROOT`、`TEAM_AGENT` 或 `OP_ROS_PLUGINS_ROOT`。不要把个人目录或端口配置写进共享源码。
 
 - [Conda 环境](../environment_mmrhp.yml) 提供 Python 和分析依赖。另行安装 ROS 2 Humble、CycloneDDS、CARLA 及匹配的 Python API，构建 Autoware 工作区。确认 `MMRHP_PYTHON` 指向能在加载 ROS 环境后同时导入 `carla` 和 `rclpy` 的 Python 3.10。
 - Town10HD 的[版本锁](../external/autoware_carla/manifest/autoware.lock) 指定 CARLA 0.9.16、Python cp310 和 Autoware 提交 `e0baba82457bee4a7f08b12a93a7477670bb3e49`。启动脚本需要 Unreal Engine 4.26 编辑器，可用 `CARLA_EDITOR` 和 `MMRHP_CARLA_PYTHON_PATH` 指定编辑器与包含 `carla/` 的目录。
@@ -164,7 +166,7 @@ source experiment/_Sys/initial_config.bash
 
 **GTS 现场准备。** 启动 SteamVR 并确认发现 `tracker_1`。在 `environment.local` 用 `MMRHP_CALIBRATION_RESULTS_DIR` 指定本场地的标定目录，提供 `T_svd.txt` 和 `ransac_inliers.txt`。可用 `rotation_matrix.npy` 替换内置方向矩阵。核对发布器中的地图变换与车体偏移。替换为其他定位源时，应保持实时与首帧话题、类型、单位、坐标及时间约定一致。
 
-**实车输出检查。** 使用 [CAMEL V2 指南](../experiment/_Sys/car/v2r/readme.md) 和[分阶段验收清单](../experiment/_Sys/car/v2r/CAMEL_V2_MIGRATION_CHECKLIST.md)。预烧录验证另需本地配置 `external/CAMEL` 中的固件及 Arduino CLI。初次测试先断开动力或将车轮可靠架空，准备独立断电手段。检查实际加载的[配置](../experiment/_Sys/car/v2r/pc/config/v2r_latency_config.yaml)，确保 `camel_v2.actuation_enabled` 为未加引号的布尔值 `false`。`MMRHP_CAMEL_V2_CONFIG` 可覆盖整个文件，`MMRHP_V2R_PORT` 可覆盖串口。架空测试和转向标定脚本会临时启用动作，不能作为纯软件测试运行。完成方向、限幅、失联回中和机械标定后再评估落地条件。结束实验时先停车、切断动力并停止 V2R，再退出其他进程。
+**实车输出检查。** 使用 [CAMEL V2 指南](experiment/_Sys/car/v2r/readme.md) 和[分阶段验收清单](experiment/_Sys/car/v2r/CAMEL_V2_MIGRATION_CHECKLIST.md)。预烧录验证另需本地配置 `external/CAMEL` 中的固件及 Arduino CLI。初次测试先断开动力或将车轮可靠架空，准备独立断电手段。检查实际加载的[配置](../experiment/_Sys/car/v2r/pc/config/v2r_latency_config.yaml)，确保 `camel_v2.actuation_enabled` 为未加引号的布尔值 `false`。`MMRHP_CAMEL_V2_CONFIG` 可覆盖整个文件，`MMRHP_V2R_PORT` 可覆盖串口。架空测试和转向标定脚本会临时启用动作，不能作为纯软件测试运行。完成方向、限幅、失联回中和机械标定后再评估落地条件。结束实验时先停车、切断动力并停止 V2R，再退出其他进程。
 
 ## 7. 实验采集与分析
 
@@ -185,7 +187,7 @@ python3 experiment/Case/CE_2_latency_cte_analysis/run_session.py \
   --timestamp "${SESSION_ID:?请指定会话 ID}" --window-ms 50
 ```
 
-CE_2 把原始快照、融合结果和清单保存到 `results/session_<会话ID>/` 下的 `raw/`、`fusion/` 与 `manifest.json`。[融合程序](../experiment/Case/CE_2_latency_cte_analysis/fusion_cte_latency.py) 以位姿的 ROS 时间为基准，在默认 50 ms 窗口内匹配各段数据。核查 `ros_time` 可用性和各段缺失率，避免直接混用单调时钟、墙钟和仿真时间。CAMEL 日志中的 `e2e_latency_ms` 与 `serial_latency_ms` 可来自同一回执，不能相加。
+CE_2 把原始快照、融合结果和清单保存到 `results/session_<会话ID>/` 下的 `raw/`、`fusion/` 与 `manifest.json`。[融合程序](../experiment/Case/CE_2_latency_cte_analysis/fusion_cte_latency.py) 以位姿的 ROS 时间为基准，在默认 50 ms 窗口内匹配各段数据。当前 A1 和 B 规划记录器的原始 CSV 缺少融合所需的 ROS 时间列。先依据同场次的时钟记录做时间转换，再核查 `ros_time` 和各段缺失率。仅更改列名无法对齐时钟。CAMEL 日志中的 `e2e_latency_ms` 与 `serial_latency_ms` 可来自同一回执，不能相加。
 
 ## 8. 常见故障与维护入口
 

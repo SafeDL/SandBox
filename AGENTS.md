@@ -57,4 +57,4 @@ This checkout has no existing commit history, so no repository-specific commit c
 
 ## Security & Configuration Tips
 
-Do not commit `environment.local`, credentials, machine-specific paths, ROS bags, logs, or generated experiment outputs. Large map assets such as point clouds should stay managed through Git LFS as documented in `readme.md`.
+Do not commit `environment.local`, credentials, machine-specific paths, ROS bags, logs, or generated experiment outputs. Large map assets such as point clouds should stay managed through Git LFS as documented in `docs/README.md`.
