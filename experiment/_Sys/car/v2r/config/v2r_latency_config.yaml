@@ -1,0 +1,12 @@
+logging:
+  console_level: INFO
+  enable_timing_log: true
+  file_level: DEBUG
+  log_dir: logs
+v2r_latency:
+  delay_mode: fixed # 'none' | 'fixed' | 'uniform' | 'normal'
+  delay_ms:  0 #0-122049 10-1227 20-1231 40-1236 60-1335 80-1339 100-134327
+  drop_prob: 0.0
+  jitter_ms: 0
+  queue_policy: replace
+  seed: 12345

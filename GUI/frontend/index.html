@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MMRHP Control Center</title>
+  <style>
+    :root {
+      --bg-color: #1e2128;
+      --panel-bg-color: #282c34;
+      --text-color: #e0e0e0;
+      --text-color-secondary: #9da5b4;
+      --border-color: #444c56;
+      --primary-color: #4a90e2;
+      --green-color: #50e3c2;
+      --red-color: #e35064;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --monospace-font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+    html, body { margin:0; padding:0; height:100%; background-color:var(--bg-color); color:var(--text-color); font-family:var(--font-family); overflow:hidden; }
+    .app-container { display:grid; grid-template-columns:320px 1fr; height:100vh; }
+    .sidebar { background-color:var(--panel-bg-color); padding:24px; display:flex; flex-direction:column; gap:30px; border-right:1px solid var(--border-color); overflow-y:auto; }
+    .sidebar-header { display:flex; flex-direction:column; gap:15px; padding-bottom:20px; border-bottom:1px solid var(--border-color); }
+    .sidebar-header h1 { font-size:24px; margin:0; color:#fff; }
+    .header-nav-buttons { display:flex; gap:10px; }
+    .header-nav-buttons button { flex-grow:1; padding:8px 12px; background-color:#3a4049; border:1px solid var(--border-color); color:var(--text-color); border-radius:6px; cursor:pointer; transition:background-color .2s; }
+    .header-nav-buttons button:hover { background-color:#4a5059; }
+    .connection-status { display:flex; align-items:center; justify-content:space-between; padding:10px; background-color:#3a4049; border-radius:6px; }
+    .status-display { display:flex; align-items:center; gap:8px; font-weight:500; }
+    .status-indicator { width:10px; height:10px; border-radius:50%; transition:background-color .3s; }
+    .status-indicator.disconnected { background-color:var(--red-color); }
+    .status-indicator.connected { background-color:var(--green-color); }
+    .connect-btn { padding:6px 16px; border-radius:5px; border:none; cursor:pointer; font-weight:bold; color:#fff; background-color:var(--primary-color); transition:background-color .2s; }
+    .connect-btn:hover { background-color:#63a0e8; }
+    .control-group { display:flex; flex-direction:column; gap:15px; }
+    .control-group-expand { flex-grow:1; min-height:150px; }
+    .control-group h2 { font-size:16px; color:var(--text-color-secondary); margin:0; border-bottom:1px solid var(--border-color); padding-bottom:8px; }
+    .button-group { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+    .btn { padding:10px; border-radius:6px; border:1px solid var(--border-color); background-color:#3a4049; color:var(--text-color); cursor:pointer; font-size:14px; transition:background-color .2s, border-color .2s; }
+    .btn:hover { background-color:#4a5059; border-color:#666; }
+    .experiment-tabs { display:flex; width:100%; border-bottom:2px solid var(--border-color); }
+    .tab-btn { flex:1; padding:10px; background:none; border:none; color:var(--text-color-secondary); cursor:pointer; font-size:14px; border-bottom:3px solid transparent; transition:color .2s, border-color .2s; }
+    .tab-btn:hover { color:var(--text-color); }
+    .tab-btn.active { color:var(--primary-color); border-bottom-color:var(--primary-color); font-weight:bold; }
+    .config-box { background-color:#3a4049; border:1px solid var(--border-color); border-radius:6px; padding:20px; text-align:center; color:var(--text-color-secondary); min-height:60px; }
+    .btn-start { background-color:var(--green-color); color:#1e2128; font-weight:bold; border:none; }
+    .btn-start:hover { background-color:#65f0d5; }
+    .btn-stop { background-color:var(--red-color); color:#fff; font-weight:bold; border:none; }
+    .btn-stop:hover { background-color:#f06578; }
+    .btn-pause { background-color:#5a616d; border:none; }
+    .btn-pause:hover { background-color:#6a717d; }
+    .debug-console-container { flex-grow:1; display:flex; }
+    #debug-console { width:100%; height:100%; background-color:#21252b; border:1px solid var(--border-color); border-radius:6px; color:var(--text-color-secondary); font-family:var(--monospace-font-family); font-size:12px; padding:10px; resize:none; box-sizing:border-box; }
+    #debug-console:focus { outline:none; border-color:var(--primary-color); }
+
+    .main-content { padding:24px; display:grid; grid-template-rows:1fr 240px; gap:24px; overflow:auto; }
+    .vision-grid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:24px; min-height:0; }
+    .bottom-panels { display:grid; grid-template-columns:1fr 2fr; gap:24px; }
+
+    .panel { background-color:var(--panel-bg-color); border-radius:8px; padding:16px; display:flex; flex-direction:column; border:1px solid var(--border-color); min-height:0; overflow:hidden; }
+    .panel h3 { margin:0 0 16px 0; font-size:14px; font-weight:500; color:var(--text-color-secondary); }
+
+    /* 关键修复：让占位容器负责尺寸，canvas 绝对定位铺满，不产生额外滚动 */
+    .placeholder {
+      position: relative;
+      flex-grow: 1;
+      min-height: 220px;          /* 给每个格子一个合理的最小高度 */
+      border-radius: 6px;
+      background-color: #21252b;
+      color: #6a717d;
+      display: grid;
+      place-items: center;
+      overflow: hidden;           /* 防止内容溢出边界 */
+    }
+
+    #bev-canvas, #front-canvas {
+      position: absolute;
+      inset: 0;                   /* 顶部/右/底/左贴合容器 */
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .metrics-container { display:flex; justify-content:space-around; align-items:center; height:100%; }
+    .metric { text-align:center; }
+    .metric-label { font-size:14px; color:var(--text-color-secondary); }
+    .metric-value { font-size:24px; font-weight:bold; color:var(--text-color); margin-top:8px; }
+
+    @media (max-width: 1200px) {
+      .app-container { grid-template-columns:1fr; }
+      .sidebar { height:auto; border-right:none; }
+      .main-content { grid-template-rows:auto; }
+      .vision-grid { grid-template-columns:1fr; grid-template-rows:repeat(4, minmax(260px, 1fr)); }
+      .bottom-panels { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <h1>MMRHP Control Center</h1>
+        <div class="header-nav-buttons">
+          <button id="btn-dashboard">Dashboard</button>
+          <button id="btn-settings">Settings</button>
+        </div>
+        <div class="connection-status">
+          <div class="status-display">
+            <span id="status-indicator" class="status-indicator disconnected"></span>
+            <span id="status-text">Disconnected</span>
+          </div>
+          <button id="connect-btn" class="connect-btn">Connect</button>
+        </div>
+      </header>
+
+      <section class="control-group">
+        <h2>1. System Initialization</h2>
+        <div class="button-group">
+          <button class="btn" id="btn-launch-world">Launch World</button>
+          <button class="btn" id="btn-launch-car">Launch Car</button>
+          <button class="btn" id="btn-init-test">Init Test System</button>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>2. Experiment Configuration</h2>
+        <div class="experiment-tabs" id="experiment-tabs">
+          <button class="tab-btn" data-tab="baseline">Baseline Test</button>
+          <button class="tab-btn active" data-tab="scenario">Scenario Test</button>
+        </div>
+        <div class="config-box" id="config-box">
+          Scenario options here
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>3. Execution Control</h2>
+        <div class="button-group">
+          <button class="btn btn-start" id="btn-start">Start Test</button>
+          <button class="btn btn-stop" id="btn-stop">Stop</button>
+          <button class="btn btn-pause" id="btn-pause">Pause</button>
+        </div>
+      </section>
+
+      <section class="control-group control-group-expand">
+        <h2>4. Debug Console</h2>
+        <div class="debug-console-container">
+          <textarea id="debug-console" readonly>Initializing system... waiting for logs.</textarea>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main-content">
+      <div class="vision-grid">
+        <div class="panel">
+          <h3>Bird's-Eye View (BEV)</h3>
+          <div class="placeholder" id="bev-placeholder">
+            <canvas id="bev-canvas"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Front-View Cam</h3>
+          <div class="placeholder">
+            <canvas id="front-canvas"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>LIDAR Point Cloud</h3>
+          <div class="placeholder">LIDAR View Placeholder</div>
+        </div>
+        <div class="panel">
+          <h3>Planning & Trajectory View</h3>
+          <div class="placeholder">Trajectory View Placeholder</div>
+        </div>
+      </div>
+
+      <div class="bottom-panels">
+        <div class="panel">
+          <h3>Platform Health</h3>
+          <div class="placeholder metrics-container" id="platform-health">
+            <div class="metric">
+              <div class="metric-label">R2V Latency</div>
+              <div class="metric-value" id="r2v-lat">-- ms</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">V2R Latency</div>
+              <div class="metric-value" id="v2r-lat">-- ms</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Performance Metrics</h3>
+          <div class="placeholder" id="perf-metrics">Chart for Time-to-Collision & Min Distance</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const bevCanvas = document.getElementById('bev-canvas');
+    const frontCanvas = document.getElementById('front-canvas');
+    const bevCtx = bevCanvas.getContext('2d');
+    const frontCtx = frontCanvas.getContext('2d');
+
+    // 同步 canvas 像素尺寸到容器的 CSS 尺寸（避免绘制模糊/滚动）
+    function syncCanvasSize(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = Math.max(1, Math.floor(rect.width));
+      const cssH = Math.max(1, Math.floor(rect.height));
+      const pxW = Math.floor(cssW * dpr);
+      const pxH = Math.floor(cssH * dpr);
+      if (canvas.width !== pxW || canvas.height !== pxH) {
+        canvas.width = pxW;
+        canvas.height = pxH;
+      }
+    }
+
+    function drawJPEGToCanvas(ctx, canvas, blob) {
+      // 绘制前同步一次尺寸
+      syncCanvasSize(canvas);
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const dpr = window.devicePixelRatio || 1;
+        const W = canvas.width, H = canvas.height; // 设备像素
+        ctx.clearRect(0, 0, W, H);
+        // 按 contain 方式居中
+        const scale = Math.min(W / img.width, H / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        const dx = (W - dw) / 2;
+        const dy = (H - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => URL.revokeObjectURL(url);
+      img.src = url;
+    }
+
+    // 监听窗口与容器大小变化，保持 canvas 贴合容器
+    const resizeObserver = new ResizeObserver(() => {
+      syncCanvasSize(bevCanvas);
+      syncCanvasSize(frontCanvas);
+    });
+    resizeObserver.observe(document.getElementById('bev-placeholder'));
+    resizeObserver.observe(document.getElementById('front-canvas').parentElement);
+    window.addEventListener('resize', () => {
+      syncCanvasSize(bevCanvas);
+      syncCanvasSize(frontCanvas);
+    });
+
+    // =========================
+    // WebSocket connection
+    // =========================
+    const WS_URL = "ws://127.0.0.1:8765";
+    let ws = null, reconnectTimer = null, heartbeatTimer = null, connected = false;
+
+    const connectBtn = document.getElementById('connect-btn');
+    const statusIndicator = document.getElementById('status-indicator');
+    const statusText = document.getElementById('status-text');
+    const debugConsole = document.getElementById('debug-console');
+
+    function logLine(text) {
+      const ts = new Date().toLocaleTimeString();
+      debugConsole.value += `[${ts}] ${text}\n`;
+      debugConsole.scrollTop = debugConsole.scrollHeight;
+    }
+
+    function setConnected(on) {
+      connected = on;
+      statusIndicator.classList.toggle('connected', on);
+      statusIndicator.classList.toggle('disconnected', !on);
+      statusText.textContent = on ? 'Connected' : 'Disconnected';
+      connectBtn.textContent = on ? 'Disconnect' : 'Connect';
+      connectBtn.style.backgroundColor = on ? 'var(--red-color)' : 'var(--primary-color)';
+    }
+
+    function startHeartbeat() {
+      stopHeartbeat();
+      heartbeatTimer = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ping", ts: Date.now() }));
+        }
+      }, 5000);
+    }
+    function stopHeartbeat() {
+      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    }
+
+    function connectWS() {
+      if (ws && ws.readyState === WebSocket.OPEN) return;
+      try {
+        ws = new WebSocket(WS_URL);
+        ws.binaryType = "arraybuffer";
+      } catch (e) {
+        logLine(`WS error: ${e}`);
+        return;
+      }
+
+      ws.onopen = () => {
+        setConnected(true);
+        logLine("WebSocket connected.");
+        startHeartbeat();
+        sendRaw({ type: "get_plugins" });
+      };
+
+      ws.onmessage = (ev) => {
+        if (typeof ev.data === "string") {
+          let msg = null;
+          try { msg = JSON.parse(ev.data); } catch { return; }
+          handleBackendMessage(msg);
+        } else {
+          const buf = ev.data;
+          const dv = new DataView(buf);
+          const headerLen = Number(dv.getBigUint64(0, true));
+          const headerBytes = new Uint8Array(buf, 8, headerLen);
+          const payloadBytes = new Uint8Array(buf, 8 + headerLen);
+          let header = {};
+          try { header = JSON.parse(new TextDecoder().decode(headerBytes)); } catch {}
+          const blob = new Blob([payloadBytes], { type: "image/jpeg" });
+          if (header.type === "bev_frame") {
+            drawJPEGToCanvas(bevCtx, bevCanvas, blob);
+          } else if (header.type === "front_frame") {
+            drawJPEGToCanvas(frontCtx, frontCanvas, blob);
+          }
+        }
+      };
+
+      ws.onclose = () => {
+        setConnected(false);
+        stopHeartbeat();
+        logLine("WebSocket disconnected, will retry in 2s...");
+        attemptReconnect();
+      };
+
+      ws.onerror = (err) => {
+        logLine(`WebSocket error: ${err}`);
+      };
+    }
+
+    function disconnectWS() {
+      if (ws) {
+        ws.close(1000, "client closing");
+        ws = null;
+      }
+      setConnected(false);
+      stopHeartbeat();
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    }
+
+    function attemptReconnect() {
+      if (reconnectTimer) return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (!connected) connectWS();
+      }, 2000);
+    }
+
+    function sendRaw(obj) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(obj));
+      } else {
+        logLine("WS not connected. Command dropped.");
+      }
+    }
+
+    function sendCommand(command, params = {}) {
+      const cid = (Math.random().toString(16).slice(2)) + Date.now();
+      const payload = { command, params, correlation_id: cid };
+      sendRaw(payload);
+      return cid;
+    }
+
+    connectBtn.addEventListener('click', () => {
+      if (connected) disconnectWS();
+      else connectWS();
+    });
+    setTimeout(connectWS, 300);
+
+    function handleBackendMessage(msg) {
+      switch (msg.type) {
+        case "log":
+          logLine(msg.payload?.message ?? JSON.stringify(msg)); break;
+        case "plugins_list":
+          logLine(`Plugins loaded: ${msg.payload.map(p=>p.id).join(", ")}`); break;
+        case "command_ack":
+          logLine(`ACK ${msg.command} (${msg.correlation_id})`); break;
+        case "command_result":
+          logLine(`RESULT ${msg.command} (${msg.correlation_id}) ok=${msg.ok}` + (msg.error ? ` error=${msg.error}` : "")); break;
+        case "event":
+          const topic = msg.topic || "event";
+          logLine(`[${topic}] ${JSON.stringify(msg.payload)}`);
+          if (topic === "hil.r2v.latency.total") {
+            document.getElementById('r2v-lat').textContent = `${msg.payload?.ms ?? '--'} ms`;
+          }
+          if (topic === "hil.v2r.latency.total") {
+            document.getElementById('v2r-lat').textContent = `${msg.payload?.ms ?? '--'} ms`;
+          }
+          break;
+        default:
+          logLine(`Unknown message: ${JSON.stringify(msg)}`);
+      }
+    }
+
+    document.getElementById('btn-launch-world').addEventListener('click', () => {
+      sendCommand('launch_world', {});
+    });
+    document.getElementById('btn-launch-car').addEventListener('click', () => {
+      sendCommand('launch_car', { profile: 'autoware_default', map: 'carla_town10', vehicle_model: 'lexus', dry_run: false });
+    });
+    document.getElementById('btn-init-test').addEventListener('click', () => {
+      sendCommand('run_npc_test', {});
+    });
+    document.getElementById('btn-start').addEventListener('click', () => {
+      sendCommand('run_npc_test', {});
+    });
+    document.getElementById('btn-stop').addEventListener('click', () => {
+      sendCommand('stop_car', {});
+      sendCommand('stop_validation_pack', {});
+    });
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      sendCommand('toggle_pause_simulation', {});
+    });
+
+    const tabsContainer = document.getElementById('experiment-tabs');
+    const tabs = tabsContainer.querySelectorAll('.tab-btn');
+    tabsContainer.addEventListener('click', (event) => {
+      const clickedTab = event.target.closest('.tab-btn');
+      if (!clickedTab) return;
+      tabs.forEach(t => t.classList.remove('active'));
+      clickedTab.classList.add('active');
+      const box = document.getElementById('config-box');
+      box.textContent = clickedTab.dataset.tab === 'baseline'
+        ? 'Baseline options here (TTC/ATE/CTE config coming next)…'
+        : 'Scenario options here';
+    });
+
+    setTimeout(() => { debugConsole.value = ""; }, 1200);
+
+    setInterval(() => {
+      if (!connected) logLine("Hint: Backend not connected. Click Connect to ws://127.0.0.1:8765");
+    }, 8000);
+  </script>
+</body>
+</html>

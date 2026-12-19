@@ -1,0 +1,177 @@
+# Local machine configuration
+environment.local
+.env
+.env.*
+*.local
+/external/CAMEL
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+
+# Nested VCS metadata copied from external/submodule worktrees. Publish real
+# dependencies as submodules or documented downloads instead of gitdir pointers.
+**/.git
+**/.gitmodules
+
+# Python cache and virtual environments
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+fsm_env/
+
+# Frontend/package-manager output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Backup files and directories (use git history instead)
+**/bp/
+**/old/
+*.bak
+*.orig
+*.rej
+*_bp.py
+*_bp.sh
+*_bp.html
+*_release.py
+*_release.sh
+
+# Runtime logs and ROS logs
+logs/
+**/logs/
+*.log
+*.log.*
+/experiment/Validation/A_1_sensor_latency/1.25
+/experiment/_Sys/car/v2r/flow_test/fast_ack/latency_log_*.csv
+/experiment/_Sys/coordinate_logs*/
+/experiment/Case/*/data/
+/experiment/Case/*/results/
+/experiment/Validation/*/data/
+/external/op_bridge/results.json
+/external/op_bridge/**/mprofile_*.dat
+/external/packages/7_autoware_comm/scripts/debug/output.txt
+/external/packages/7_autoware_comm/scripts/ekf/data_test.md
+/external/packages/7_autoware_comm/scripts/ekf/img/
+
+# ROS/colcon generated output
+external/op_ros_plugins/build/
+external/op_ros_plugins/install/
+external/op_ros_plugins/log/
+build/
+install/
+log/
+
+# C/C++/colcon binary artifacts
+*.o
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+
+# ROS bag and database captures
+*.bag
+*.db3
+*.mcap
+*.sqlite
+*.sqlite3
+rosbag2_*/
+**/rosbag2_*/
+
+# Experiment data products and generated analysis reports
+**/processed_data/
+**/processed_data_*/
+**/raw_data/
+**/extracted_data/
+**/visualization_output/
+**/visualizations/
+**/paper_figures/
+**/validation_results_*/
+**/RANSAC_SVD_Deformation_results*/
+**/RSR_results_1205/
+**/topic_analysis/rosgraph*.png
+
+# Synced external-package data and machine-local Autoware snapshots
+external/packages/**/data/
+external/packages/**/auto_pose/data/
+external/packages/**/sg_collect/processed_data/
+external/packages/**/sg_collect/extracted_data/
+external/packages/**/sg_collect/paper_figures/
+external/packages/**/sg_collect/visualization_output/
+external/packages/**/Iteratively_process_data/**/validation_results_*/
+external/packages/**/tracker_data_process_*/
+external/packages/**/topic_analysis/
+external/packages/**/_modify_log/
+external/packages/**/_autoware_files/
+external/packages/**/error_report/
+external/packages/**/*.pdf
+
+# Tracker recordings, generated fits and local copies of reference manuals
+external/vive_tracker/**/*.pdf
+external/vive_tracker/**/data/*.csv
+external/vive_tracker/data/*/
+external/vive_tracker/auto_pose/data/
+external/vive_tracker/scripts/data/
+external/vive_tracker/**/tracker_data_process_*/
+external/**/tracker_session_*/
+external/**/scripts/**/result/
+external/**/scripts/result1/
+external/**/scripts/**/*tracker_log*.csv
+external/**/scripts/tracker_log*.txt
+external/**/release/tracker_*log*.txt
+external/**/release/R_euler_matrix.txt
+external/**/Iteratively_process_data/release/rbf_*.png
+external/**/Iteratively_process_data/release/rbf_tuning_results.csv
+
+# Runtime/calibration source files with a historical release suffix
+!external/vive_tracker/Iteratively_process_data/release/*_release.py
+!external/vive_tracker/Iteratively_process_data/scripts/*_release.py
+
+# Large/generated numerical artifacts
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.h5
+*.hdf5
+*.mat
+
+# Model/checkpoint artifacts
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Archives and packaged outputs
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# Map conversion backups. Keep intentional PCD assets via Git LFS, but do not
+# publish temporary ASCII backups produced during map conversion.
+*.pcd.ascii.bak
+*.pcd.bak

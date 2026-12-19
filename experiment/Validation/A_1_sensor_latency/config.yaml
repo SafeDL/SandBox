@@ -1,0 +1,87 @@
+# 项目信息
+project:
+  name: "FSM Sandbox Validation"
+  version: "3.1"
+  description: "Intelligent Adaptive Timing and Baseline Analysis"
+
+# 全局话题（文档/launch 可用；recorder 默认不直接读取此处）
+topics:
+  ground_truth: "/real_world/follow_adtruck/transformed_with_covariance"
+  virtual_lidar: "/sensing/lidar/concatenated/pointcloud"
+  ndt_output: "/localization/kinematic_state"
+  carla_sync: "/fsm_sandbox/timing/t1_t2"
+  planning_output: "/planning/scenario_planning/trajectory"
+
+# ---------------------------
+# 实验 A1：时效性验证（T2→T3→T4）
+# ---------------------------
+experiment_a1:
+  topics: &a1_topics
+    # Updater 发布的 T1/T2（TimeReference，time_ref=单调时钟 T2）
+    timing_sync: "/fsm_sandbox/timing/t1_t2"
+    # LiDAR 输入
+    lidar_input: "/sensing/lidar/concatenated/pointcloud"
+    # T4 输出（建议用 ndt_scan_matcher 的输出；如需 EKF 可替换）
+    ndt_output: "/localization/kinematic_state"
+    # NDT/EKF 消息类型：PoseWithCovarianceStamped / Odometry / PoseStamped
+    ndt_msg_type: "Odometry" #"VehicleKinematicState" #"PoseWithCovarianceStamped"
+  parameters: &a1_params
+    # 窗口（ns）：首帧 LiDAR 与首个 NDT/EKF 输出的最大等待时间
+    render_max_ns: 200000000          # 200ms 内认为是“首帧 LiDAR”
+    ndt_max_ns: 200000000             # 200ms 内认为是“首个 NDT/EKF 输出”
+    cleanup_threshold_ns: 60000000000 # 60s 清理过期
+    stats_report_interval_s: 5.0
+    queue_max_len: 4000
+
+# ---------------------------
+# 实验 A2：保真度验证（占位，供后续扩展）
+# ---------------------------
+experiment_a2:
+  topics:
+    ground_truth: "/real_world/follow_adtruck/transformed_with_covariance"
+    virtual_lidar: "/sensing/lidar/concatenated/pointcloud"
+    offline_ndt: "/localization/kinematic_state"
+  parameters:
+    alignment_tolerance_windows_ms: [10, 50, 100, 200]
+    min_alignment_rate_percent: 50
+    outlier_removal_enabled: true
+    outlier_iqr_factor: 1.5
+
+# ---------------------------
+# 实验 B：智能基线分析（占位）
+# ---------------------------
+experiment_b:
+  r2v_data_source: "experiment_a1"
+  intelligent_detection:
+    min_straight_distance_m: 20.0
+    max_direction_variance_deg: 5.0
+    min_straight_duration_s: 10.0
+    target_velocity_ms: 0.5
+    velocity_tolerance: 0.2
+  v2r_analysis:
+    pc_controller_log_dir: "../_Sys/log"
+    timing_log_pattern: "timing_log_*.csv"
+  quality_thresholds:
+    max_acceptable_r2v_latency_ms: 100
+    max_acceptable_v2r_latency_ms: 50
+    error_prediction_accuracy_threshold: 0.8
+
+# ---------------------------
+# Recorder 实际读取的配置
+# 将 A1 的 topics/parameters 作为“当前激活实验”提供给 recorder
+# ---------------------------
+experiment:
+  topics: *a1_topics
+  parameters: *a1_params
+
+# ---------------------------
+# 文件管理（分析与归档工具使用）
+# ---------------------------
+file_management:
+  base_directories:
+    data: "data"
+    logs: "logs"
+    results: "results"
+  file_naming:
+    timestamp_format: "%Y%m%d_%H%M%S"
+    use_session_id: true

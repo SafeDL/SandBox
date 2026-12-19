@@ -1,0 +1,101 @@
+# =============================================================================
+# V2R (Visual to Real) Latency Injection Configuration
+# =============================================================================
+# Purpose: Inject controllable latency into control command path
+# Data Flow: CARLA Virtual Environment -> Autoware -> G29 Control Commands -> Serial Port -> Real Vehicle
+# Used by: IntegratedControlPublisher.py
+# 
+# This configuration controls the artificial delay injection between:
+# - Autoware control command generation (from virtual environment)
+# - Actual serial transmission to real vehicle hardware
+#
+# Typical use cases:
+# - Sensitivity analysis: How does control latency affect vehicle performance?
+# - System validation: Test robustness against communication delays
+# - Performance benchmarking: Measure execution error vs latency curves
+# =============================================================================
+
+v2r_latency:
+  # Delay injection mode
+  # - "none": No artificial delay injection (default for production)
+  # - "fixed": Constant delay (good for baseline measurements)
+  # - "uniform": Random delay within [delay_ms - jitter_ms, delay_ms + jitter_ms]
+  # - "normal": Gaussian distributed delay with mean=delay_ms, std=jitter_ms
+  delay_mode: "fixed"
+  
+  # Base delay in milliseconds
+  # For fixed mode: exact delay amount
+  # For uniform/normal mode: center/mean of distribution
+  # Typical experimental values: 0, 25, 50, 100, 150, 200 ms
+  # Note: Delays > 500ms may cause system instability
+  delay_ms: 0
+  
+  # Jitter/variance in milliseconds
+  # For uniform mode: half-width of distribution (±jitter_ms)
+  # For normal mode: standard deviation of Gaussian distribution
+  # Typical values: 0 (no jitter), 5-20ms (realistic network jitter)
+  jitter_ms: 0
+  
+  # Packet drop probability [0.0, 1.0]
+  # Simulates communication failures or network congestion
+  # 0.0 = no drops, 0.05 = 5% drop rate, 0.1 = 10% drop rate
+  # Warning: High drop rates (>15%) may cause vehicle safety issues
+  drop_prob: 0.0
+  
+  # Queue management policy when delays cause command accumulation
+  # - "replace": Keep only latest command, discard queued ones (recommended)
+  # - "fifo": Process all commands in order (may cause delay amplification)
+  # Note: "replace" policy prevents command queue buildup during high latency
+  queue_policy: "replace"
+  
+  # Random seed for reproducible experiments
+  # Use same seed across multiple runs to ensure identical delay patterns
+  # Change seed between experiment sessions to test statistical robustness
+  seed: 12345
+
+# Serial communication configuration
+serial_config:
+  # Minimum interval between consecutive command transmissions (milliseconds)
+  # Prevents overwhelming the Arduino/vehicle controller
+  # Should be ≤ your target control frequency (e.g., 50ms for 20Hz control)
+  # Note: Effective injection granularity is limited by this parameter
+  min_command_interval_ms: 50
+
+# Logging and data collection settings
+logging:
+  # Console log level - what appears in terminal
+  # "DEBUG": All messages (verbose, for development)
+  # "INFO": Important events and state changes (recommended for experiments)
+  # "WARNING": Only warnings and errors (minimal output)
+  # "ERROR": Only critical errors
+  console_level: "INFO"
+  
+  # File log level - what gets saved to disk
+  # Typically more verbose than console to preserve detailed experimental data
+  # Files include: communication details, timing events, error traces
+  file_level: "DEBUG"
+  
+  # Enable CSV timing event logging
+  # Creates timing_log_YYYYMMDD_HHMMSS.csv with microsecond precision
+  # Essential for latency analysis and performance evaluation
+  # Columns: timestamp, event_type, pc_time, arduino_time, delay_ms, steering_angle, speed, etc.
+  enable_timing_log: true
+  
+  # Log file directory (relative to script location)
+  # Directory will be created if it doesn't exist
+  # Recommended: Use separate directories for different experiment sessions
+  log_dir: "logs"
+
+# Advanced experimental parameters (optional)
+advanced:
+  # Enable injection statistics reporting interval (seconds)
+  # 0 = disabled, >0 = report every N seconds
+  stats_report_interval: 30
+  
+  # Maximum queue size before emergency flush (safety feature)
+  # Prevents memory exhaustion during extreme delay scenarios
+  max_queue_size: 100
+  
+  # Enable real-time performance monitoring
+  # Tracks injection overhead and queue processing latency
+  enable_performance_monitoring: false

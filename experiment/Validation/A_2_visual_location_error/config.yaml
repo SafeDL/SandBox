@@ -1,0 +1,117 @@
+experiment_a1:
+  parameters:
+    cleanup_threshold_ns: 60000000000
+    correlation_window_ns: 50000000
+    stats_report_interval_s: 5.0
+  quality_thresholds:
+    ndt_p95_ms: 20
+    pipeline_p99_ms: 100
+    pipeline_std_ms: 30
+    render_mean_ms: 50
+  topics:
+    lidar_input: /carla/follow_adtruck/carla_pointcloud
+    ndt_output: /localization/kinematic_state
+    timing_sync: /fsm_sandbox/timing/t1_t2
+experiment_a2:
+  message_types:
+    ground_truth_type: PoseWithCovarianceStamped
+    ndt_output_type: PoseWithCovarianceStamped
+  parameters:
+    alignment_tolerance_windows_ms:
+    - 10
+    - 50
+    - 100
+    - 200
+    min_alignment_rate_percent: 50
+    outlier_iqr_factor: 1.5
+    outlier_removal_enabled: true
+  quality_thresholds:
+    translation_mean_mm: 5
+    translation_p99_mm: 20
+    translation_std_mm: 10
+    yaw_mean_deg: 0.1
+    yaw_p95_deg: 0.5
+  topics:
+    ground_truth: /real_world/follow_adtruck/transformed_with_covariance
+    offline_ndt: /localization/kinematic_state
+    virtual_lidar: /carla/follow_adtruck/carla_pointcloud
+file_management:
+  base_directories:
+    data: data
+    logs: logs
+    results: results
+  file_naming:
+    timestamp_format: '%Y%m%d_%H%M%S'
+    use_session_id: true
+project:
+  description: Integrated Timing and Fidelity Analysis
+  name: FSM Sandbox Validation
+  version: '2.0'
+visualization:
+  color_palette: husl
+  dpi: 300
+  enable_grid: true
+  figure_size:
+  - 16
+  - 12
+  font_size: 12
+  grid_alpha: 0.3
+  style: default
+# FSM Fidelity Analysis Configuration
+quality_thresholds:
+  # RMSE thresholds (in meters)
+  rmse_2d_max: 0.5      # Maximum acceptable 2D RMSE
+  rmse_3d_max: 0.8      # Maximum acceptable 3D RMSE
+  
+  # Distance statistics thresholds
+  mean_distance_max: 0.3    # Maximum acceptable mean distance
+  max_distance_max: 2.0     # Maximum acceptable max distance
+  p95_distance_max: 1.0     # Maximum acceptable 95th percentile distance
+  
+  # Path length difference threshold
+  path_length_diff_ratio_max: 0.1  # Maximum acceptable path length difference ratio
+  
+  # SVD transformation thresholds
+  yaw_correction_max_deg: 10.0     # Maximum acceptable yaw correction in degrees
+  translation_norm_max: 5.0        # Maximum acceptable translation norm in meters
+
+# Analysis settings
+analysis_settings:
+  max_display_points: 500          # Maximum points to display in plots
+  distance_percentiles: [50, 75, 90, 95, 99]  # Percentiles to calculate
+  plot_dpi: 300                    # Plot resolution
+# 在你现有的config.yaml中添加以下内容：
+
+# FSM Fidelity Analysis Configuration
+quality_thresholds:
+  # RMSE thresholds (in meters)
+  rmse_2d_max: 0.5      # Maximum acceptable 2D RMSE
+  rmse_3d_max: 0.8      # Maximum acceptable 3D RMSE
+  
+  # Distance statistics thresholds
+  mean_distance_max: 0.3    # Maximum acceptable mean distance
+  max_distance_max: 2.0     # Maximum acceptable max distance
+  p95_distance_max: 1.0     # Maximum acceptable 95th percentile distance
+  
+  # Path length difference threshold
+  path_length_diff_ratio_max: 0.1  # Maximum acceptable path length difference ratio
+  
+  # Transformation thresholds
+  yaw_correction_max_deg: 10.0     # Maximum acceptable yaw correction in degrees
+  translation_norm_max: 5.0        # Maximum acceptable translation norm in meters
+
+# Analysis settings
+analysis_settings:
+  max_display_points: 500          # Maximum points to display in plots
+  distance_percentiles: [50, 75, 90, 95, 99]  # Percentiles to calculate
+  plot_dpi: 300                    # Plot resolution
+  
+  # 配准方法选择
+  alignment_method: "svd"          # Options: "svd" or "icp"
+  
+  # ICP配置参数
+  icp_settings:
+    max_iterations: 100            # Maximum ICP iterations
+    tolerance: 1e-6                # Convergence tolerance
+    use_2d_only: true             # Use only XY coordinates for ICP
+    outlier_rejection_ratio: 0.9   # Reject worst x% of point correspondences

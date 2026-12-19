@@ -1,0 +1,32 @@
+# Python/runtime caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime logs
+logs/
+log/
+*/log/
+*.log
+
+# Archives and generated result bundles
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Large generated calibration / analysis outputs
+Affine_Transform/results*/
+Iteratively_process_data/results*/
+sg_collect/processed_data/
+sg_collect/results/
+sg_collect/visualization_output/
+sg_collect/paper_figures/
+release/raw_data/
+release/processed_data*/
+release/sg/processed_data*/
+
+# Local scratch/output directories commonly produced by experiments
+result/
+results/
+visualizations/

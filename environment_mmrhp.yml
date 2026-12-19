@@ -1,0 +1,44 @@
+name: mmrhp
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - numpy>=1.23.5,<2.0
+  - scipy>=1.10,<1.12
+  - pandas>=1.5,<2.3
+  - matplotlib>=3.5
+  - seaborn>=0.11
+  - scikit-learn>=1.1
+  - opencv>=4.5
+  - pillow>=9
+  - pygame>=2.1
+  - transforms3d>=0.3.1
+  - pyyaml>=5.4
+  - psutil>=5.9
+  - requests>=2.25
+  - tabulate>=0.8
+  - six>=1.16
+  - lxml>=4.9
+  - pyserial>=3.5
+  - pynput>=1.7
+  - evdev>=1.6
+  - networkx>=2.8,<3
+  - shapely>=1.8,<2
+  - simplejson>=3.17
+  - websockets>=10
+  - joblib>=1.2
+  - plotly>=5
+  - flask>=2
+  - werkzeug>=2
+  - pip:
+      - setproctitle>=1.3
+      - openvr>=1.23
+      - dictor>=0.1
+      - py-trees==0.8.3
+      - xmlschema==1.0.18
+      - ephem>=4.1
+      - simple-watchdog-timer>=0.1
+      - pycpd>=2.0
+      - adjustText>=0.8

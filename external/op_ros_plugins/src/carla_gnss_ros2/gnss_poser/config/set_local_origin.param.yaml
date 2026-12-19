@@ -1,0 +1,27 @@
+/**:
+  ros__parameters:
+
+    # # Latitude of local origin
+    # latitude: 40.81187906
+
+    # # Longitude of local origin
+    # longitude: 29.35810110
+
+    # # Altitude of local origin
+    # altitude: 47.62
+
+    # bingyuan: modified for LLA at origin
+    # Latitude of local origin
+    # latitude: 22.6520021
+    # latitude: 41.99999997270476
+    latitude: 42.00000054712723
+
+    # Longitude of local origin
+    # longitude: 114.0438621
+    # longitude: 2.000000014100941
+    longitude: 1.999999669933705
+
+    # Altitude of local origin
+    # altitude: 68.25
+    # altitude: 1.9449807405471802
+    altitude: 1.854968786239624

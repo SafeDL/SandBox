@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Closed-loop Timing (carla_frame anchored, 0–150 ms, Panel A only)</title>
+<style>
+  :root{
+    --r2v:#1f77b4; --pln:#6366f1; --v2r:#d62728; --exec:#6b7280;
+    --axis:#111827; --grid:#e5e7eb; --muted:#6b7280; --border:#e5e7eb; --bg:#ffffff;
+  }
+  html,body{margin:0;background:var(--bg);color:var(--axis);
+    font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans";}
+  header{padding:12px 14px 4px;border-bottom:1px solid var(--border)}
+  h1{font-size:clamp(18px,2.2vw,24px);margin:0 0 6px}
+  .subtitle{font-size:clamp(12px,1.5vw,14px);color:var(--muted);line-height:1.35}
+  .wrap{width:100%;overflow-x:auto}
+  svg{width:100%;height:auto;display:block;background:#fff}
+  .caption{max-width:1000px;margin:8px auto 18px;padding:0 12px;color:#4b5563;font-size:13px;line-height:1.5}
+  .key{paint-order:stroke; stroke:#ffffff; stroke-width:3px;}
+  @media (max-width:820px){
+    .legendA {transform:translate(620px,86px)!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Closed-loop Timing Anchored at Simulator Frames (0–150 ms)</h1>
+  <div class="subtitle">Two consecutive periods k and k+1 triggered by carla_frame; Δ_total = L_r2v + L_pln + L_v2r + L_exec; execution midpoint t_exec_mid.</div>
+</header>
+
+<div class="wrap">
+<svg viewBox="0 0 1040 540" role="img" aria-labelledby="title desc">
+  <title id="title">Closed-loop timing (Panel A only)</title>
+  <desc id="desc">Compact 0–150 ms timing anchored at carla_frame; legend in top-right blank area; no overlaps.</desc>
+
+  <defs>
+    <marker id="mArrow" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+      <polygon points="0 0,7 5,0 10" fill="none" stroke="var(--axis)" stroke-width="1.4"/>
+    </marker>
+  </defs>
+
+  <!-- global time axis τ (0..150 ms -> 600 px) -->
+  <g>
+    <line x1="120" y1="70" x2="960" y2="70" stroke="var(--axis)" stroke-width="1.6" marker-end="url(#mArrow)"/>
+    <text x="966" y="74" font-size="12" fill="#6b7280">τ (ms)</text>
+    <!-- ticks: 10 ms major, 5 ms minor -->
+    <g>
+      <script type="application/ecmascript"><![CDATA[
+        (function(){
+          var root = document.currentScript.parentNode;
+          var start = 160, end = 760; // 0..150 ms (600 px)
+          for (var x = start; x <= end; x += 20){
+            var major = (x % 40 === 0);
+            var ln = document.createElementNS("http://www.w3.org/2000/svg","line");
+            ln.setAttribute("x1",x); ln.setAttribute("x2",x);
+            ln.setAttribute("y1",70); ln.setAttribute("y2", major? 60:64);
+            ln.setAttribute("stroke", major? "#9ca3af":"#cbd5e1");
+            root.appendChild(ln);
+            if (x % 80 === 0){ // label every 20 ms
+              var t = document.createElementNS("http://www.w3.org/2000/svg","text");
+              t.setAttribute("x",x); t.setAttribute("y",52);
+              t.setAttribute("text-anchor","middle");
+              t.setAttribute("font-size","11"); t.setAttribute("fill","#6b7280");
+              var ms = ((x-160)/4)|0;
+              t.textContent = ms.toString();
+              root.appendChild(t);
+            }
+          }
+        })();
+      ]]></script>
+    </g>
+  </g>
+
+  <!-- Panel A title -->
+  <text x="120" y="92" font-size="16" font-weight="700">A. Two consecutive periods anchored at carla_frame</text>
+
+  <!-- swimlane grid -->
+  <g stroke="var(--grid)">
+    <line x1="120" y1="130" x2="960" y2="130"/>
+    <line x1="120" y1="190" x2="960" y2="190"/>
+    <line x1="120" y1="250" x2="960" y2="250"/>
+    <line x1="120" y1="310" x2="960" y2="310"/>
+    <line x1="120" y1="370" x2="960" y2="370"/>
+    <line x1="120" y1="430" x2="960" y2="430"/>
+  </g>
+  <g fill="var(--axis)" font-size="14">
+    <text x="52" y="134">Simulator</text>
+    <text x="52" y="194">GT</text>
+    <text x="52" y="254">R2V</text>
+    <text x="52" y="314">Planner</text>
+    <text x="52" y="374">V2R</text>
+    <text x="52" y="434">Vehicle</text>
+  </g>
+
+  <!-- Period markers -->
+  <g font-size="12" fill="#6b7280">
+    <line x1="160" y1="120" x2="160" y2="440" stroke="#9ca3af" stroke-dasharray="4,4"/>
+    <text x="150" y="116">k</text>
+    <line x1="360" y1="120" x2="360" y2="440" stroke="#9ca3af" stroke-dasharray="4,4"/>
+    <text x="346" y="116">k+1</text>
+  </g>
+
+  <!-- Simulator: carla_frame labels below squares (no title overlap) -->
+  <g>
+    <rect x="154" y="116" width="12" height="18" rx="2" fill="#111827"/>
+    <text x="160" y="144" text-anchor="middle" font-size="10" class="key" fill="#111827">carla_frame(k)</text>
+    <rect x="354" y="116" width="12" height="18" rx="2" fill="#111827"/>
+    <text x="360" y="144" text-anchor="middle" font-size="10" class="key" fill="#111827">carla_frame(k+1)</text>
+  </g>
+
+  <!-- GT -->
+  <g>
+    <rect x="176" y="176" width="10" height="18" rx="2" fill="#111827"/>
+    <text x="174" y="168" font-size="11" class="key" fill="#111827">GT_pose(k)</text>
+    <rect x="376" y="176" width="10" height="18" rx="2" fill="#111827"/>
+    <text x="374" y="168" font-size="11" class="key" fill="#111827">GT_pose(k+1)</text>
+  </g>
+
+  <!-- R2V: L_r2v = 18 ms with jitter -->
+  <g>
+    <rect x="188" y="236" width="72" height="12" rx="6" fill="var(--r2v)"/>
+    <text x="224" y="230" text-anchor="middle" font-size="11" fill="var(--r2v)">L_r2v = 18</text>
+    <line x1="224" y1="250" x2="224" y2="264" stroke="var(--r2v)"/>
+    <line x1="208" y1="257" x2="240" y2="257" stroke="var(--r2v)"/>
+    <text x="246" y="261" font-size="10" fill="var(--r2v)">±4</text>
+  </g>
+
+  <!-- Planner: L_pln = 8 ms -->
+  <g>
+    <rect x="260" y="296" width="32" height="12" rx="6" fill="var(--pln)"/>
+    <text x="276" y="290" text-anchor="middle" font-size="11" fill="var(--pln)">L_pln = 8</text>
+  </g>
+
+  <!-- V2R: L_v2r = 22 ms -->
+  <g>
+    <rect x="292" y="356" width="88" height="12" rx="6" fill="var(--v2r)"/>
+    <text x="336" y="350" text-anchor="middle" font-size="11" class="key" fill="var(--v2r)">L_v2r = 22</text>
+  </g>
+
+  <!-- Vehicle execution: L_exec = 15 ms, midpoint -->
+  <g>
+    <rect x="380" y="416" width="60" height="12" rx="6" fill="var(--exec)"/>
+    <line x1="410" y1="412" x2="410" y2="432" stroke="#4b5563" stroke-width="1.1"/>
+    <circle cx="410" cy="412" r="2" fill="#4b5563"/>
+    <text x="414" y="410" font-size="10" fill="#4b5563">t_exec_mid</text>
+  </g>
+
+  <!-- Total delay bracket -->
+  <g stroke="#4b5563">
+    <line x1="160" y1="460" x2="410" y2="460" stroke-dasharray="6,4"/>
+    <line x1="160" y1="456" x2="160" y2="464"/>
+    <line x1="410" y1="456" x2="410" y2="464"/>
+    <text x="285" y="452" text-anchor="middle" font-size="12" fill="#4b5563">
+      Δ_total = L_r2v + L_pln + L_v2r + L_exec ≈ 63 ms (demo)
+    </text>
+  </g>
+
+  <!-- Cross-period note -->
+  <g>
+    <path d="M336 368 L 410 414" stroke="#9aa3b2" stroke-dasharray="4,4" fill="none" opacity="0.9"/>
+    <text x="318" y="392" font-size="11" class="key" fill="#94a3b8" opacity="0.95">
+      Command issued in k effective near k+1
+    </text>
+  </g>
+
+  <!-- Legend in the top-right blank area -->
+  <g class="legendA" transform="translate(692,86)">
+    <rect width="330" height="108" rx="10" fill="#fff" stroke="var(--border)"/>
+    <rect x="14" y="12" width="42" height="10" rx="5" fill="var(--r2v)"/>
+    <text x="60" y="20" font-size="12">L_r2v (GT → Planner-in)</text>
+
+    <rect x="14" y="32" width="42" height="10" rx="5" fill="var(--pln)"/>
+    <text x="60" y="40" font-size="12">L_pln (Planner-in → Planner-out)</text>
+
+    <rect x="14" y="52" width="42" height="10" rx="5" fill="var(--v2r)"/>
+    <text x="60" y="60" font-size="12">L_v2r (Planner-out → Vehicle-rx)</text>
+
+    <rect x="14" y="72" width="42" height="10" rx="5" fill="var(--exec)"/>
+    <text x="60" y="80" font-size="12">L_exec (Vehicle-rx → exec mid)</text>
+
+    <text x="14" y="98" font-size="11" fill="#6b7280">All on τ; scale 1 ms = 4 px; range 0–150 ms.</text>
+  </g>
+
+</svg>
+</div>
+
+<div class="caption">
+  Figure (Panel A only): Closed-loop timing over 0–150 ms anchored at carla_frame. 
+  Δ_total = L_r2v + L_pln + L_v2r + L_exec, measured from carla_frame(k) to t_exec_mid. 
+  Legend placed in the top-right blank area; labels de-overlapped; no occlusion of Simulator or the time axis.
+</div>
+</body>
+</html>

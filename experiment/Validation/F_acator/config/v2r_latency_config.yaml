@@ -1,0 +1,12 @@
+logging:
+  console_level: INFO
+  enable_timing_log: true
+  file_level: DEBUG
+  log_dir: logs
+v2r_latency:
+  delay_mode: none
+  delay_ms: 0
+  drop_prob: 0.0
+  jitter_ms: 0
+  queue_policy: replace
+  seed: 12345

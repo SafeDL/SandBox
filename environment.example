@@ -1,0 +1,23 @@
+# Repository-owned paths are discovered automatically from each launcher.
+# Configure only dependencies installed outside this repository.
+
+export CARLA_ROOT="$HOME/Carla/carla"
+export AUTOWARE_ROOT="$HOME/autoware"
+
+# Optional: software-only Town10HD CARLA + Autoware stack overrides.
+# The launchers auto-detect the paths used on the reference machine.
+# export CARLA_EDITOR="$HOME/UnrealEngine/UnrealEngine_4.26/Engine/Binaries/Linux/UE4Editor"
+# export MMRHP_CARLA_PYTHON_PATH="$HOME/miniconda3/envs/carla0916/lib/python3.10/site-packages"
+# export MMRHP_CYCLONEDDS_URI="file:///path/to/custom/cyclonedds.xml"
+
+# Optional: choose a Python interpreter that can import both carla and rclpy.
+# export MMRHP_PYTHON="$HOME/miniconda3/envs/carla/bin/python"
+
+# Optional: use a ROS plugin workspace outside this repository.
+# export OP_ROS_PLUGINS_ROOT="$HOME/Carla/carla-ros-bridge"
+
+# Optional overrides. The repository copies are used by default.
+# export OP_BRIDGE_ROOT="/path/to/op_bridge"
+# export SCENARIO_RUNNER_ROOT="/path/to/scenario_runner"
+# export OP_AGENT_ROOT="/path/to/op_agent"
+# export TEAM_AGENT="/path/to/custom_agent.py"

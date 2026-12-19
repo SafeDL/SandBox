@@ -1,0 +1,37 @@
+{
+  "name": "carla-gui-electron",
+  "version": "0.1.0",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "NODE_ENV=development electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.6.0"
+  },
+  "build": {
+    "appId": "com.example.carla.gui",
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Utility",
+      "artifactName": "carla-gui-${version}-${arch}.${ext}"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      {
+        "from": "../frontend",
+        "to": "frontend"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "../backend",
+        "to": "backend"
+      }
+    ]
+  }
+}

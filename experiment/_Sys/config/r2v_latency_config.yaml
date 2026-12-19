@@ -1,0 +1,142 @@
+# =============================================================================
+# R2V (Real to Visual) Latency Injection Configuration  
+# =============================================================================
+# Purpose: Inject controllable latency into pose update path
+# Data Flow: Real Vehicle Position -> Sensor Fusion -> CARLA set_transform() -> Virtual Environment
+# Used by: CarlaUpdateVehicleHandler.py
+#
+# This configuration controls the artificial delay injection between:
+# - Reception of real vehicle pose data
+# - Application of pose updates to CARLA virtual vehicle
+#
+# Typical use cases:
+# - Perception delay simulation: Model real-world sensor processing latency
+# - Network delay testing: Simulate remote operation scenarios
+# - System integration validation: Test against pose update delays
+# =============================================================================
+
+r2v_latency:
+  # Delay injection mode
+  # - "none": No artificial delay injection (default for production)
+  # - "fixed": Constant delay (good for systematic latency studies)
+  # - "uniform": Random delay within [delay_ms - jitter_ms, delay_ms + jitter_ms]
+  # - "normal": Gaussian distributed delay with mean=delay_ms, std=jitter_ms
+  delay_mode: "none"
+  
+  # Base delay in milliseconds
+  # For fixed mode: exact delay amount
+  # For uniform/normal mode: center/mean of distribution
+  # Typical values: 
+  # - 0-50ms: Sensor processing delays
+  # - 50-200ms: Network communication delays
+  # - 200-500ms: Extreme scenarios (satellite communication, etc.)
+  # Note: Delays will be quantized to multiples of 30ms (tick interval)
+  delay_ms: 0
+  
+  # Jitter/variance in milliseconds
+  # For uniform mode: half-width of distribution (±jitter_ms)
+  # For normal mode: standard deviation of Gaussian distribution
+  # Realistic sensor jitter: 1-10ms
+  # Network jitter: 5-50ms depending on conditions
+  jitter_ms: 0
+  
+  # Packet drop probability [0.0, 1.0]
+  # Simulates pose update losses due to sensor failures or communication issues
+  # 0.0 = perfect reception, 0.02 = 2% loss rate (typical), 0.1 = 10% loss (poor conditions)
+  # Note: Pose drops may cause visual discontinuities in CARLA
+  drop_prob: 0.0
+  
+  # Queue management policy for delayed pose updates
+  # - "replace": Apply only latest pose, discard intermediate updates (recommended)
+  #   Prevents "ghost trailing" effects and maintains real-time visual feedback
+  # - "fifo": Apply all poses in sequence (may cause visual lag accumulation)
+  #   Useful for studying cumulative delay effects
+  queue_policy: "replace"
+  
+  # Random seed for reproducible experiments
+  # Ensures consistent delay patterns across experimental runs
+  # Use different seeds to validate statistical significance of results
+  seed: 12345
+
+# Vehicle pose update thresholds and filtering
+vehicle_update:
+  # Minimum position change to trigger update (meters)
+  # Prevents unnecessary CARLA updates for stationary or slow-moving vehicle
+  # Too small: Excessive computational load from micro-movements
+  # Too large: Jerky visual motion in CARLA
+  # Recommended: 0.001-0.01m depending on required precision
+  position_threshold_m: 0.005
+  
+  # Minimum yaw angle change to trigger update (degrees)
+  # Filters out orientation noise and minor heading adjustments
+  # Recommended: 0.1-1.0 degrees for most applications
+  yaw_threshold_deg: 0.5
+  
+  # Minimum time interval between updates (seconds)
+  # Rate limiting to prevent overwhelming CARLA rendering system
+  # 0.0 = no rate limiting (update as fast as possible)
+  # 0.02 = 50Hz max update rate (recommended for smooth visualization)
+  # 0.05 = 20Hz max update rate (sufficient for most applications)
+  min_update_interval_s: 0.0
+
+# Logging and monitoring configuration
+logging:
+  # Console log level - terminal output verbosity
+  # "DEBUG": Detailed pose update information (high volume)
+  # "INFO": Important events and state changes (recommended)
+  # "WARNING": Only issues and anomalies
+  # "ERROR": Critical failures only
+  console_level: "INFO"
+  
+  # File log level - persistent logging detail
+  # Files capture: pose updates, injection events, CARLA interaction logs
+  # "DEBUG" recommended for post-experiment analysis
+  file_level: "DEBUG"
+  
+  # Enable timing event logging
+  # Creates detailed logs of T1 (pose reception) and T2 (CARLA application) timestamps
+  # Essential for R2V latency analysis and time synchronization validation
+  enable_timing_log: true
+  
+  # Log storage directory
+  # Separate from V2R logs to avoid filename conflicts
+  # Include experiment metadata in directory structure for organization
+  log_dir: "logs"
+
+# CARLA-specific performance tuning
+carla_settings:
+  # Enable pose update statistics
+  # Tracks update frequency, delay distributions, and drop rates
+  enable_update_stats: true
+  
+  # Statistics reporting interval (seconds)
+  # 0 = disabled, 30 = report every 30 seconds
+  stats_interval: 30
+  
+  # Maximum pose queue size (safety limit)
+  # Prevents memory overflow during extreme delay scenarios
+  # Should be >> expected queue depth under normal operation
+  max_pose_queue_size: 50
+  
+  # Enable CARLA transform validation
+  # Verifies successful pose application and detects CARLA errors
+  # Slight performance overhead but improves reliability
+  validate_transforms: true
+
+# Experimental metadata (for automated analysis)
+experiment:
+  # Experiment session identifier
+  # Used by analysis scripts to group related data files
+  session_id: ""
+  
+  # Test scenario description
+  # Free-form text describing the experimental conditions
+  scenario_description: ""
+  
+  # Expected vehicle speed range (m/s)
+  # Used for automatic analysis parameter tuning
+  speed_range: [0.0, 2.0]
+  
+  # Test duration estimate (seconds)
+  # Helps with storage planning and progress monitoring
+  estimated_duration: 300

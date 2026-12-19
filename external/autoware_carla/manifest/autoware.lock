@@ -1,0 +1,12 @@
+schema_version=1
+repository=https://github.com/autowarefoundation/autoware.git
+commit=e0baba82457bee4a7f08b12a93a7477670bb3e49
+describe=1.7.1-75-ge0baba8
+ros_distro=humble
+carla_version=0.9.16
+python_abi=cp310
+launch=autoware_launch/e2e_simulator.launch.xml
+bridge_package=autoware_carla_interface
+sensor_model=carla_sensor_kit
+map=Town10HD
+last_verified=2026-04-28

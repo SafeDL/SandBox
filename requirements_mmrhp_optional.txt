@@ -1,0 +1,27 @@
+# Optional MMRHP dependencies found in less common calibration, tracker,
+# dashboard, monitoring, and ML scripts.
+#
+# Install these only when you run the corresponding scripts. Some packages
+# are heavy or hardware-specific and may need manual installation choices.
+
+# 3D calibration / point cloud scripts.
+open3d>=0.17
+
+# Tracker web apps.
+Flask>=2
+Werkzeug>=2
+
+# NVIDIA monitoring script.
+pynvml>=11
+
+# ML experiments. Prefer installing torch from the official PyTorch selector
+# matching your CUDA/CPU setup, then install torch-geometric per its docs.
+# torch
+# torch-geometric
+
+# libsurvive-based tracker experiments. May require native libsurvive setup.
+# pysurvive
+
+# macOS-only package seen under GUI/electron/node_modules vendored tooling.
+# Not needed on Ubuntu runtime.
+# pyobjc-framework-Quartz

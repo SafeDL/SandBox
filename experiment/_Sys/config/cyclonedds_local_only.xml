@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CycloneDDS
+  xmlns="https://cdds.io/config"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="https://cdds.io/config
+  https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd"
+>
+  <!-- Local-only DDS configuration for this workspace.
+
+       IMPORTANT:
+       - On this machine `lo` is not multicast-capable (no MULTICAST flag), so multicast discovery cannot be used.
+       - We therefore disable multicast and use explicit unicast peer discovery on 127.0.0.1.
+       - The peer ports below are for ROS_DOMAIN_ID=46 (DDS domain 46) using the default DDSI2 port mapping:
+           base = 7400 + 250*domain
+           spdp_unicast = base + 2*participant_index
+  -->
+  <Domain Id="46">
+    <General>
+      <!-- Bind DDS traffic to loopback only (single-machine).
+           NOTE: NetworkInterfaceAddress is deprecated in newer CycloneDDS. -->
+      <Interfaces>
+        <NetworkInterface name="lo" />
+      </Interfaces>
+
+      <!-- Loopback is typically not multicast-capable; rely on explicit peer discovery instead. -->
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>120</MaxAutoParticipantIndex>
+      <Peers>
+        <!-- domain 46: base port = 7400 + 250*46 = 18900 -->
+        <Peer address="127.0.0.1:18900" />
+        <Peer address="127.0.0.1:18902" />
+        <Peer address="127.0.0.1:18904" />
+        <Peer address="127.0.0.1:18906" />
+        <Peer address="127.0.0.1:18908" />
+        <Peer address="127.0.0.1:18910" />
+        <Peer address="127.0.0.1:18912" />
+        <Peer address="127.0.0.1:18914" />
+        <Peer address="127.0.0.1:18916" />
+        <Peer address="127.0.0.1:18918" />
+        <Peer address="127.0.0.1:18920" />
+        <Peer address="127.0.0.1:18922" />
+        <Peer address="127.0.0.1:18924" />
+        <Peer address="127.0.0.1:18926" />
+        <Peer address="127.0.0.1:18928" />
+        <Peer address="127.0.0.1:18930" />
+        <Peer address="127.0.0.1:18932" />
+        <Peer address="127.0.0.1:18934" />
+        <Peer address="127.0.0.1:18936" />
+        <Peer address="127.0.0.1:18938" />
+        <Peer address="127.0.0.1:18940" />
+        <Peer address="127.0.0.1:18942" />
+        <Peer address="127.0.0.1:18944" />
+        <Peer address="127.0.0.1:18946" />
+        <Peer address="127.0.0.1:18948" />
+        <Peer address="127.0.0.1:18950" />
+        <Peer address="127.0.0.1:18952" />
+        <Peer address="127.0.0.1:18954" />
+        <Peer address="127.0.0.1:18956" />
+        <Peer address="127.0.0.1:18958" />
+        <Peer address="127.0.0.1:18960" />
+        <Peer address="127.0.0.1:18962" />
+        <Peer address="127.0.0.1:18964" />
+        <Peer address="127.0.0.1:18966" />
+        <Peer address="127.0.0.1:18968" />
+        <Peer address="127.0.0.1:18970" />
+        <Peer address="127.0.0.1:18972" />
+        <Peer address="127.0.0.1:18974" />
+        <Peer address="127.0.0.1:18976" />
+        <Peer address="127.0.0.1:18978" />
+        <Peer address="127.0.0.1:18980" />
+        <Peer address="127.0.0.1:18982" />
+        <Peer address="127.0.0.1:18984" />
+        <Peer address="127.0.0.1:18986" />
+        <Peer address="127.0.0.1:18988" />
+        <Peer address="127.0.0.1:18990" />
+        <Peer address="127.0.0.1:18992" />
+        <Peer address="127.0.0.1:18994" />
+        <Peer address="127.0.0.1:18996" />
+        <Peer address="127.0.0.1:18998" />
+        <Peer address="127.0.0.1:19000" />
+        <Peer address="127.0.0.1:19002" />
+        <Peer address="127.0.0.1:19004" />
+        <Peer address="127.0.0.1:19006" />
+        <Peer address="127.0.0.1:19008" />
+        <Peer address="127.0.0.1:19010" />
+        <Peer address="127.0.0.1:19012" />
+        <Peer address="127.0.0.1:19014" />
+        <Peer address="127.0.0.1:19016" />
+        <Peer address="127.0.0.1:19018" />
+        <Peer address="127.0.0.1:19020" />
+        <Peer address="127.0.0.1:19022" />
+        <Peer address="127.0.0.1:19024" />
+        <Peer address="127.0.0.1:19026" />
+        <Peer address="127.0.0.1:19028" />
+        <Peer address="127.0.0.1:19030" />
+        <Peer address="127.0.0.1:19032" />
+        <Peer address="127.0.0.1:19034" />
+        <Peer address="127.0.0.1:19036" />
+        <Peer address="127.0.0.1:19038" />
+        <Peer address="127.0.0.1:19040" />
+        <Peer address="127.0.0.1:19042" />
+        <Peer address="127.0.0.1:19044" />
+        <Peer address="127.0.0.1:19046" />
+        <Peer address="127.0.0.1:19048" />
+        <Peer address="127.0.0.1:19050" />
+        <Peer address="127.0.0.1:19052" />
+        <Peer address="127.0.0.1:19054" />
+        <Peer address="127.0.0.1:19056" />
+        <Peer address="127.0.0.1:19058" />
+        <Peer address="127.0.0.1:19060" />
+        <Peer address="127.0.0.1:19062" />
+        <Peer address="127.0.0.1:19064" />
+        <Peer address="127.0.0.1:19066" />
+        <Peer address="127.0.0.1:19068" />
+        <Peer address="127.0.0.1:19070" />
+        <Peer address="127.0.0.1:19072" />
+        <Peer address="127.0.0.1:19074" />
+        <Peer address="127.0.0.1:19076" />
+        <Peer address="127.0.0.1:19078" />
+        <Peer address="127.0.0.1:19080" />
+        <Peer address="127.0.0.1:19082" />
+        <Peer address="127.0.0.1:19084" />
+        <Peer address="127.0.0.1:19086" />
+        <Peer address="127.0.0.1:19088" />
+        <Peer address="127.0.0.1:19090" />
+        <Peer address="127.0.0.1:19092" />
+        <Peer address="127.0.0.1:19094" />
+        <Peer address="127.0.0.1:19096" />
+        <Peer address="127.0.0.1:19098" />
+        <Peer address="127.0.0.1:19100" />
+        <Peer address="127.0.0.1:19102" />
+        <Peer address="127.0.0.1:19104" />
+        <Peer address="127.0.0.1:19106" />
+        <Peer address="127.0.0.1:19108" />
+        <Peer address="127.0.0.1:19110" />
+        <Peer address="127.0.0.1:19112" />
+        <Peer address="127.0.0.1:19114" />
+        <Peer address="127.0.0.1:19116" />
+        <Peer address="127.0.0.1:19118" />
+        <Peer address="127.0.0.1:19120" />
+        <Peer address="127.0.0.1:19122" />
+        <Peer address="127.0.0.1:19124" />
+        <Peer address="127.0.0.1:19126" />
+        <Peer address="127.0.0.1:19128" />
+        <Peer address="127.0.0.1:19130" />
+        <Peer address="127.0.0.1:19132" />
+        <Peer address="127.0.0.1:19134" />
+        <Peer address="127.0.0.1:19136" />
+        <Peer address="127.0.0.1:19138" />
+        <Peer address="127.0.0.1:19140" />
+        <Peer address="127.0.0.1:19142" />
+        <Peer address="127.0.0.1:19144" />
+        <Peer address="127.0.0.1:19146" />
+        <Peer address="127.0.0.1:19148" />
+        <Peer address="127.0.0.1:19150" />
+        <Peer address="127.0.0.1:19152" />
+        <Peer address="127.0.0.1:19154" />
+        <Peer address="127.0.0.1:19156" />
+        <Peer address="127.0.0.1:19158" />
+        <Peer address="127.0.0.1:19160" />
+        <Peer address="127.0.0.1:19162" />
+        <Peer address="127.0.0.1:19164" />
+        <Peer address="127.0.0.1:19166" />
+        <Peer address="127.0.0.1:19168" />
+        <Peer address="127.0.0.1:19170" />
+        <Peer address="127.0.0.1:19172" />
+        <Peer address="127.0.0.1:19174" />
+        <Peer address="127.0.0.1:19176" />
+        <Peer address="127.0.0.1:19178" />
+        <Peer address="127.0.0.1:19180" />
+        <Peer address="127.0.0.1:19182" />
+        <Peer address="127.0.0.1:19184" />
+        <Peer address="127.0.0.1:19186" />
+        <Peer address="127.0.0.1:19188" />
+        <Peer address="127.0.0.1:19190" />
+        <Peer address="127.0.0.1:19192" />
+        <Peer address="127.0.0.1:19194" />
+        <Peer address="127.0.0.1:19196" />
+        <Peer address="127.0.0.1:19198" />
+        <Peer address="127.0.0.1:19200" />
+        <Peer address="127.0.0.1:19202" />
+        <Peer address="127.0.0.1:19204" />
+        <Peer address="127.0.0.1:19206" />
+        <Peer address="127.0.0.1:19208" />
+        <Peer address="127.0.0.1:19210" />
+        <Peer address="127.0.0.1:19212" />
+        <Peer address="127.0.0.1:19214" />
+        <Peer address="127.0.0.1:19216" />
+        <Peer address="127.0.0.1:19218" />
+        <Peer address="127.0.0.1:19220" />
+        <Peer address="127.0.0.1:19222" />
+        <Peer address="127.0.0.1:19224" />
+        <Peer address="127.0.0.1:19226" />
+        <Peer address="127.0.0.1:19228" />
+        <Peer address="127.0.0.1:19230" />
+        <Peer address="127.0.0.1:19232" />
+        <Peer address="127.0.0.1:19234" />
+        <Peer address="127.0.0.1:19236" />
+        <Peer address="127.0.0.1:19238" />
+        <Peer address="127.0.0.1:19240" />
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
